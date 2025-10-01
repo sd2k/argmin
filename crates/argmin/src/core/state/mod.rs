@@ -15,6 +15,7 @@ pub use populationstate::PopulationState;
 
 use crate::core::{ArgminFloat, Problem, TerminationReason, TerminationStatus};
 use std::collections::HashMap;
+#[cfg(feature = "timer")]
 use web_time::Duration;
 
 /// Minimal interface which struct used for managing state in solvers have to implement.
@@ -91,9 +92,11 @@ pub trait State {
     /// Returns current cost function evaluation count
     fn get_func_counts(&self) -> &HashMap<String, u64>;
 
+    #[cfg(feature = "timer")]
     /// Set time required since the beginning of the optimization until the current iteration
     fn time(&mut self, time: Option<Duration>) -> &mut Self;
 
+    #[cfg(feature = "timer")]
     /// Get time passed since the beginning of the optimization until the current iteration
     fn get_time(&self) -> Option<Duration>;
 

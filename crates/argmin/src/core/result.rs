@@ -142,6 +142,7 @@ where
             "    termination:   {}",
             self.state.get_termination_status()
         )?;
+        #[cfg(feature = "timer")]
         if let Some(time) = self.state.get_time() {
             writeln!(f, "    time:          {time:?}")?;
         }

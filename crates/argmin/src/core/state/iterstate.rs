@@ -9,6 +9,7 @@ use crate::core::{ArgminFloat, Problem, State, TerminationReason, TerminationSta
 #[cfg(feature = "serde1")]
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+#[cfg(feature = "timer")]
 use web_time::Duration;
 
 /// Maintains the state from iteration to iteration of a solver
@@ -84,6 +85,7 @@ pub struct IterState<P, G, J, H, R, F> {
     pub counts: HashMap<String, u64>,
     /// Update evaluation counts?
     pub counting_enabled: bool,
+    #[cfg(feature = "timer")]
     /// Time required so far
     pub time: Option<Duration>,
     /// Status of optimization execution
@@ -1057,6 +1059,7 @@ where
             max_iters: u64::MAX,
             counts: HashMap::new(),
             counting_enabled: false,
+            #[cfg(feature = "timer")]
             time: Some(Duration::ZERO),
             termination_status: TerminationStatus::NotTerminated,
         }
@@ -1182,6 +1185,7 @@ where
         self
     }
 
+    #[cfg(feature = "timer")]
     /// Sets the time required so far.
     ///
     /// # Example
@@ -1320,6 +1324,7 @@ where
         }
     }
 
+    #[cfg(feature = "timer")]
     /// Returns the time elapsed since the start of the optimization.
     ///
     /// # Example

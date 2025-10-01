@@ -12,6 +12,7 @@ use crate::core::{
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+#[cfg(feature = "timer")]
 use web_time::Instant;
 
 /// Solves an optimization problem with a solver
@@ -26,10 +27,12 @@ pub struct Executor<O, S, I> {
     observers: Observers<I>,
     /// Checkpoint
     checkpoint: Option<Box<dyn Checkpoint<S, I>>>,
+    #[cfg(feature = "timer")]
     /// Timeout
     timeout: Option<std::time::Duration>,
     /// Indicates whether Ctrl-C functionality should be active or not
     ctrlc: bool,
+    #[cfg(feature = "timer")]
     /// Indicates whether to time execution or not
     timer: bool,
 }
@@ -68,8 +71,10 @@ where
             state,
             observers: Observers::new(),
             checkpoint: None,
+            #[cfg(feature = "timer")]
             timeout: None,
             ctrlc: true,
+            #[cfg(feature = "timer")]
             timer: false,
         }
     }
@@ -137,6 +142,7 @@ where
                 self.solver = solver;
             }
         }
+        #[cfg(feature = "timer")]
         let total_time = if self.timer {
             Some(Instant::now())
         } else {
@@ -212,6 +218,7 @@ where
                 break;
             }
 
+            #[cfg(feature = "timer")]
             // Start time measurement
             let start = if self.timer {
                 Some(Instant::now())
@@ -224,6 +231,7 @@ where
 
             state.func_counts(&self.problem);
 
+            #[cfg(feature = "timer")]
             // End time measurement
             let duration = if self.timer {
                 Some(start.unwrap().elapsed())
@@ -234,8 +242,10 @@ where
             state.update();
 
             if !self.observers.is_empty() {
+                #[allow(unused_mut, reason = "mut required if timer feature is enabled")]
                 let mut log = if let Some(kv) = kv { kv } else { KV::new() };
 
+                #[cfg(feature = "timer")]
                 if self.timer {
                     let duration = duration.unwrap();
                     let tmp = kv!(
@@ -253,6 +263,7 @@ where
                 checkpoint.save_cond(&self.solver, &state, state.get_iter())?;
             }
 
+            #[cfg(feature = "timer")]
             if self.timer {
                 // Increase accumulated total_time
                 total_time.map(|total_time| state.time(Some(total_time.elapsed())));
@@ -403,6 +414,7 @@ where
     /// # Ok(())
     /// # }
     /// ```
+    #[cfg(feature = "timer")]
     #[must_use]
     pub fn timer(mut self, timer: bool) -> Self {
         if self.timeout.is_none() {
@@ -411,6 +423,7 @@ where
         self
     }
 
+    #[cfg(feature = "timer")]
     /// Sets a timeout for the run.
     ///
     /// The optimization run is stopped once the timeout is exceeded. Note that the check is
@@ -763,6 +776,7 @@ mod tests {
         let _ = std::fs::remove_file(".checkpoints/init_test.arg");
     }
 
+    #[cfg(feature = "timer")]
     #[test]
     fn test_timeout() {
         let solver = TestSolver::new();
